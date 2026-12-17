@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظّم المصاريف</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{--text:#f8fafc;--muted:#94a3b8;--card:linear-gradient(160deg,#1e293bd9,#0f172ad9);--stat:linear-gradient(160deg,#273549,#16213a);--border:#33415588;--input:#020617;--bar:#020617;--line:#26334d;--hole:#0f172a;
+margin:0;min-height:100vh;color:var(--text);padding:20px 16px 40px;max-width:920px;margin-inline:auto;transition:background .3s,color .3s;
+background:radial-gradient(900px 500px at 85% -10%,#14532d55,transparent),radial-gradient(800px 500px at 10% 0%,#0c4a6e66,transparent),linear-gradient(160deg,#020617,#0f172a 55%,#111827)}
+body.light{--text:#0f172a;--muted:#64748b;--card:linear-gradient(160deg,#ffffffee,#f1f5f9ee);--stat:linear-gradient(160deg,#f8fafc,#e2e8f0);--border:#cbd5e1;--input:#ffffff;--bar:#e2e8f0;--line:#e2e8f0;--hole:#f1f5f9;
+background:radial-gradient(900px 500px at 85% -10%,#bbf7d0aa,transparent),radial-gradient(800px 500px at 10% 0%,#bae6fdaa,transparent),linear-gradient(160deg,#f8fafc,#eef2f7 55%,#e2e8f0)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:30px;margin:6px 0 2px;background:linear-gradient(90deg,#4ade80,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin-bottom:18px}
+.controls{display:flex;gap:8px;align-items:center}
+.controls select{width:auto;padding:9px 14px;border-radius:99px;font-weight:800;cursor:pointer}
+.controls button{width:auto;margin:0;padding:9px 16px;border-radius:99px;background:var(--card);color:var(--text);border:1px solid var(--border);font-weight:700;cursor:pointer}
+.titleframe{border:2px solid transparent;border-radius:18px;padding:10px 22px;background:linear-gradient(var(--hole),var(--hole)) padding-box,linear-gradient(90deg,#22c55e,#0ea5e9) border-box;box-shadow:0 12px 30px #00000033;display:inline-block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 18px 40px #00000055;backdrop-filter:blur(8px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--stat);border:1px solid var(--border);border-radius:16px;padding:16px;text-align:center}
+.stat .v{font-size:24px;font-weight:800}
+.stat .l{color:var(--muted);font-size:13px;margin-top:4px}
+.green{color:#4ade80}.red{color:#f87171}.blue{color:#38bdf8}.amber{color:#fbbf24}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:16px;outline:none}
+input:focus,select:focus{border-color:#22c55e}
+button.main{background:linear-gradient(90deg,#22c55e,#0ea5e9);color:#04150a;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;width:100%;margin-top:14px;box-shadow:0 10px 24px #22c55e33}
+button.sec{background:var(--stat);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:14px}
+button.danger{background:transparent;color:#f87171;border:0;width:auto;padding:4px 10px;margin:0;font-size:14px;cursor:pointer}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.bar{height:11px;background:var(--bar);border-radius:99px;overflow:hidden;margin-top:7px}
+.bar>div{height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);border-radius:99px;transition:width .35s}
+.bar>div.over{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.cat{padding:13px 0;border-bottom:1px solid var(--line)}.cat:last-child{border-bottom:0}
+.cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:13px}
+.monthbar{display:flex;align-items:center;gap:10px}
+.monthbar button{width:auto;margin:0;padding:9px 16px}
+.monthbar .m{flex:1;text-align:center;font-size:19px;font-weight:800}
+canvas{width:100%;max-width:340px;display:block;margin:8px auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:13px;color:var(--muted)}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:5px}
+footer{text-align:center;color:var(--muted);margin-top:26px;font-size:14px}
+footer b{color:#4ade80}
+h3{margin-top:0}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="titleframe"><h1 id="t-title"></h1></div><div class="sub" id="t-sub"></div></div>
+  <div class="controls">
+    <select id="langSel" onchange="setLang(this.value)">
+      <option value="ar">AR</option>
+      <option value="fr">FR</option>
+      <option value="en">EN</option>
+    </select>
+    <button id="modeBtn" onclick="toggleMode()"></button>
+  </div>
+</header>
+
+<div class="card monthbar">
+  <button class="sec" id="t-prev" onclick="moveMonth(-1)"></button>
+  <div class="m" id="monthLabel"></div>
+  <button class="sec" id="t-next" onclick="moveMonth(1)"></button>
+</div>
+
+<div class="card">
+  <div class="grid">
+    <div class="stat"><div class="v green" id="stIncome">0</div><div class="l" id="t-income"></div></div>
+    <div class="stat"><div class="v red" id="stSpent">0</div><div class="l" id="t-spent"></div></div>
+    <div class="stat"><div class="v blue" id="stLeft">0</div><div class="l" id="t-left"></div></div>
+    <div class="stat"><div class="v amber" id="stSaved">0</div><div class="l" id="t-saved"></div></div>
+  </div>
+  <label id="t-income-q"></label>
+  <div class="row"><input type="number" id="incomeInput" min="0"><button class="main" style="margin:0" id="t-save-income" onclick="setIncome()"></button></div>
+</div>
+
+<div class="card">
+  <h3 id="t-budget"></h3>
+  <div class="muted" id="t-budget-sub"></div>
+  <div id="cats"></div>
+  <div class="row">
+    <div><label id="t-newcat"></label><input id="newCatName"></div>
+    <div><label id="t-catbudget"></label><input type="number" id="newCatBudget" min="0"></div>
+  </div>
+  <button class="sec" id="t-addcat" onclick="addCategory()"></button>
+</div>
+
+<div class="card">
+  <h3 id="t-addtx"></h3>
+  <div class="row">
+    <div><label id="t-amount"></label><input type="number" id="txAmount" min="0"></div>
+    <div><label id="t-cat"></label><select id="txCat"></select></div>
+  </div>
+  <label id="t-note"></label>
+  <input id="txNote">
+  <button class="main" id="t-record" onclick="addTx()"></button>
+</div>
+
+<div class="card">
+  <h3 id="t-chart"></h3>
+  <canvas id="chart" width="340" height="340"></canvas>
+  <div class="legend" id="legend"></div>
+</div>
+
+<div class="card">
+  <h3 id="t-list"></h3>
+  <div id="txList"></div>
+</div>
+
+<div class="card">
+  <h3 id="t-backup"></h3>
+  <div class="row">
+    <button class="sec" id="t-export" onclick="exportData()"></button>
+    <button class="sec" id="t-import" onclick="document.getElementById('importFile').click()"></button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+</div>
+
+<footer id="t-footer"></footer>
+
+<script>
+const I18N={
+ar:{dir:'rtl',locale:'ar-DZ',title:'💰 منظّم المصاريف',sub:'نظّم دخلك ومصاريفك كل شهر، وقسّم ميزانيتك بنفسك. بياناتك محفوظة في هاتفك فقط.',prev:'الشهر اللي فات',next:'الشهر الجاي',income:'الدخل (دج)',spent:'المصاريف (دج)',left:'الباقي (دج)',saved:'الادخار المخطط (دج)',incomeQ:'شحال دخلت هذا الشهر؟ (الراتب + أي دخل آخر، بالدينار)',saveIncome:'حفظ الدخل',budget:'📊 تقسيم الميزانية',budgetSub:'حدّد لكل صنف شحال تحب تصرف فيه هذا الشهر، والتطبيق يحسب لك شحال صرفت وشحال بقى.',newcat:'صنف جديد',catbudget:'الميزانية (دج)',addcat:'+ زيد صنف',addtx:'➕ سجّل مصروف',amount:'المبلغ (دج)',cat:'الصنف',note:'ملاحظة (اختياري)',record:'سجّل المصروف',chart:'🥧 مصاريفك حسب الصنف',list:'🧾 مصاريف هذا الشهر',backup:'💾 نسخة احتياطية',exp:'تصدير البيانات',imp:'استيراد البيانات',empty:'ما كاش مصاريف مسجلة بعد.',over:'⚠️ فت الميزانية',del:'حذف',chartEmpty:'سجّل أول مصروف باش يظهر الرسم',badAmount:'اكتب مبلغ صحيح',badCat:'اكتب اسم الصنف',imported:'تم الاستيراد بنجاح',badFile:'الملف غير صالح',budgetOf:'ميزانية',footer:'من طرف <b>خليل</b>',dark:'🌙 الوضع الليلي',light:'☀️ الوضع العادي',cats:['الأكل والشرب','النقل','الهاتف والإنترنت','اللباس','الصحة','الترفيه','العائلة','الادخار','أخرى'],saveCat:'الادخار'},
+fr:{dir:'ltr',locale:'fr-FR',title:'💰 Organisateur de dépenses',sub:'Organisez vos revenus et dépenses chaque mois et répartissez votre budget. Vos données restent sur votre téléphone.',prev:'Mois précédent',next:'Mois suivant',income:'Revenus (DA)',spent:'Dépenses (DA)',left:'Restant (DA)',saved:'Épargne prévue (DA)',incomeQ:'Combien avez-vous gagné ce mois-ci ? (salaire + autres revenus, en dinars)',saveIncome:'Enregistrer',budget:'📊 Répartition du budget',budgetSub:'Fixez un budget par catégorie ; l’application calcule ce que vous avez dépensé et ce qui reste.',newcat:'Nouvelle catégorie',catbudget:'Budget (DA)',addcat:'+ Ajouter',addtx:'➕ Ajouter une dépense',amount:'Montant (DA)',cat:'Catégorie',note:'Note (optionnel)',record:'Enregistrer la dépense',chart:'🥧 Dépenses par catégorie',list:'🧾 Dépenses du mois',backup:'💾 Sauvegarde',exp:'Exporter',imp:'Importer',empty:'Aucune dépense enregistrée.',over:'⚠️ Budget dépassé',del:'Supprimer',chartEmpty:'Ajoutez une première dépense pour voir le graphique',badAmount:'Entrez un montant valide',badCat:'Entrez le nom de la catégorie',imported:'Import réussi',badFile:'Fichier invalide',budgetOf:'Budget',footer:'Par <b>Khalil</b>',dark:'🌙 Mode sombre',light:'☀️ Mode clair',cats:['Nourriture','Transport','Téléphone et Internet','Vêtements','Santé','Loisirs','Famille','Épargne','Autre'],saveCat:'Épargne'},
+en:{dir:'ltr',locale:'en-GB',title:'💰 Expense Organizer',sub:'Organize your income and expenses every month and split your budget your way. Your data stays on your phone.',prev:'Previous month',next:'Next month',income:'Income (DZD)',spent:'Expenses (DZD)',left:'Remaining (DZD)',saved:'Planned savings (DZD)',incomeQ:'How much did you earn this month? (salary + other income, in dinars)',saveIncome:'Save income',budget:'📊 Budget split',budgetSub:'Set a budget for each category; the app tracks what you spent and what is left.',newcat:'New category',catbudget:'Budget (DZD)',addcat:'+ Add category',addtx:'➕ Add an expense',amount:'Amount (DZD)',cat:'Category',note:'Note (optional)',record:'Record expense',chart:'🥧 Spending by category',list:'🧾 This month’s expenses',backup:'💾 Backup',exp:'Export data',imp:'Import data',empty:'No expenses recorded yet.',over:'⚠️ Over budget',del:'Delete',chartEmpty:'Record your first expense to see the chart',badAmount:'Enter a valid amount',badCat:'Enter a category name',imported:'Import successful',badFile:'Invalid file',budgetOf:'Budget',footer:'By <b>Khalil</b>',dark:'🌙 Dark mode',light:'☀️ Normal mode',cats:['Food & Drink','Transport','Phone & Internet','Clothes','Health','Entertainment','Family','Savings','Other'],saveCat:'Savings'}
+};
+const KEY='masarif-v2';
+const COLORS=['#22c55e','#38bdf8','#f59e0b','#ef4444','#a78bfa','#f472b6','#34d399','#fbbf24','#60a5fa','#fb7185'];
+const DEFAULT_BUDGETS=[20000,8000,3000,5000,4000,5000,10000,10000,5000];
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{months:{},lang:'ar',mode:'dark'};
+let cur=new Date();cur.setDate(1);
+const T=()=>I18N[state.lang]||I18N.ar;
+const mk=()=>cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');
+function month(){const k=mk();if(!state.months[k])state.months[k]={income:0,cats:T().cats.map((n,i)=>({name:n,budget:DEFAULT_BUDGETS[i]||5000})),txs:[]};return state.months[k];}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+const fmt=n=>Number(n||0).toLocaleString('fr-DZ');
+function setLang(l){state.lang=l;save();render();}
+function toggleMode(){state.mode=state.mode==='light'?'dark':'light';save();render();}
+function moveMonth(d){cur.setMonth(cur.getMonth()+d);render();}
+function setIncome(){const v=parseFloat(document.getElementById('incomeInput').value);if(isNaN(v)||v<0)return alert(T().badAmount);month().income=v;save();render();}
+function addCategory(){const n=document.getElementById('newCatName').value.trim();const b=parseFloat(document.getElementById('newCatBudget').value)||0;if(!n)return alert(T().badCat);month().cats.push({name:n,budget:b});save();render();}
+function setBudget(i,v){month().cats[i].budget=parseFloat(v)||0;save();render();}
+function addTx(){const a=parseFloat(document.getElementById('txAmount').value);const c=document.getElementById('txCat').value;const note=document.getElementById('txNote').value.trim();if(isNaN(a)||a<=0)return alert(T().badAmount);month().txs.unshift({amount:a,cat:c,note:note,date:new Date().toISOString().slice(0,10)});document.getElementById('txAmount').value='';document.getElementById('txNote').value='';save();render();}
+function delTx(i){month().txs.splice(i,1);save();render();}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='masarif-backup.json';a.click();}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=JSON.parse(r.result);save();render();alert(T().imported);}catch(_){alert(T().badFile);}};r.readAsText(f);}
+function render(){
+  const t=T(),m=month();
+  document.documentElement.lang=state.lang;document.documentElement.dir=t.dir;document.title=t.title.replace('💰 ','');
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+  set('t-title',t.title);set('t-sub',t.sub);set('t-prev',t.prev);set('t-next',t.next);
+  set('t-income',t.income);set('t-spent',t.spent);set('t-left',t.left);set('t-saved',t.saved);
+  set('t-income-q',t.incomeQ);set('t-save-income',t.saveIncome);set('t-budget',t.budget);set('t-budget-sub',t.budgetSub);
+  set('t-newcat',t.newcat);set('t-catbudget',t.catbudget);set('t-addcat',t.addcat);set('t-addtx',t.addtx);
+  set('t-amount',t.amount);set('t-cat',t.cat);set('t-note',t.note);set('t-record',t.record);
+  set('t-chart',t.chart);set('t-list',t.list);set('t-backup',t.backup);set('t-export',t.exp);set('t-import',t.imp);
+  document.getElementById('t-footer').innerHTML=t.footer;
+  document.getElementById('langSel').value=state.lang;
+  document.body.classList.toggle('light',state.mode==='light');
+  document.getElementById('modeBtn').textContent=state.mode==='light'?t.dark:t.light;
+  document.getElementById('monthLabel').textContent=cur.toLocaleDateString(t.locale,{month:'long',year:'numeric'});
+  document.getElementById('incomeInput').value=m.income||'';
+  const spent=m.txs.reduce((s,x)=>s+x.amount,0);
+  const plannedSave=(m.cats.find(c=>c.name===t.saveCat)||m.cats[7]||{}).budget||0;
+  set('stIncome',fmt(m.income));set('stSpent',fmt(spent));set('stLeft',fmt(m.income-spent));set('stSaved',fmt(plannedSave));
+  const byCat={};m.txs.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+x.amount);
+  document.getElementById('cats').innerHTML=m.cats.map((c,i)=>{
+    const s=byCat[c.name]||0,pct=c.budget?Math.min(100,s/c.budget*100):0,over=c.budget&&s>c.budget;
+    return `<div class="cat"><div class="cat-head"><b>${c.name}</b><span class="${over?'red':'muted'}">${fmt(s)} / ${fmt(c.budget)} ${over?t.over:''}</span></div>
+    <div class="bar"><div class="${over?'over':''}" style="width:${pct}%"></div></div>
+    <label>${t.budgetOf} ${c.name}</label><input type="number" min="0" value="${c.budget}" onchange="setBudget(${i},this.value)"></div>`;
+  }).join('');
+  document.getElementById('txCat').innerHTML=m.cats.map(c=>`<option>${c.name}</option>`).join('');
+  document.getElementById('txList').innerHTML=m.txs.length?m.txs.map((x,i)=>`<div class="tx"><div><b>${fmt(x.amount)}</b> <span class="muted">${x.cat}${x.note?' — '+x.note:''} • ${x.date}</span></div><button class="danger" onclick="delTx(${i})">${t.del}</button></div>`).join(''):`<div class="muted">${t.empty}</div>`;
+  drawChart(byCat);
+}
+function drawChart(byCat){
+  const cv=document.getElementById('chart'),ctx=cv.getContext('2d');ctx.clearRect(0,0,340,340);
+  const entries=Object.entries(byCat).filter(e=>e[1]>0),total=entries.reduce((s,e)=>s+e[1],0);
+  const legend=document.getElementById('legend');
+  if(!total){ctx.fillStyle='#94a3b8';ctx.font='15px Tahoma';ctx.textAlign='center';ctx.fillText(T().chartEmpty,170,170);legend.innerHTML='';return;}
+  let start=-Math.PI/2;
+  entries.forEach((e,i)=>{const ang=e[1]/total*Math.PI*2;ctx.beginPath();ctx.moveTo(170,170);ctx.arc(170,170,150,start,start+ang);ctx.closePath();ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();start+=ang;});
+  ctx.beginPath();ctx.arc(170,170,85,0,Math.PI*2);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--hole');ctx.fill();
+  ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--text');ctx.font='bold 20px Tahoma';ctx.textAlign='center';ctx.fillText(fmt(total),170,178);
+  legend.innerHTML=entries.map((e,i)=>`<span style="--c:${COLORS[i%COLORS.length]}">${e[0]}: ${fmt(e[1])}</span>`).join('');
+}
+render();
+</script>
+</body>
+</html>
